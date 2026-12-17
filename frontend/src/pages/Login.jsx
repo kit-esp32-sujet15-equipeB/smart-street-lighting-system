@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function Login() {
-  const [email, setEmail] = useState('admin@test.com');
-  const [password, setPassword] = useState('123456');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -29,6 +29,7 @@ export default function Login() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Email"
+          autoComplete="email"
           required
         />
         <input
@@ -36,13 +37,11 @@ export default function Login() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Mot de passe"
+          autoComplete="current-password"
           required
         />
         {error && <p className="error">{error}</p>}
         <button type="submit">Se connecter</button>
-        <p className="hint">
-          Test : admin@test.com (ADMIN) ou user@test.com (USER)
-        </p>
       </form>
     </div>
   );
