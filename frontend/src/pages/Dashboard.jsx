@@ -1,14 +1,15 @@
 import { Link } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useLamps } from '../hooks/useLamps';
+import { useRealtime } from '../hooks/useRealtime';
 import { api } from '../services/api';
 import BadgeSource from '../components/BadgeSource';
 
 export default function Dashboard() {
-  const { lamps, loading } = useLamps();
+  const { lamps, loading, setLamps } = useLamps();
   const [latest, setLatest] = useState({});
 
-  useEffect(() => {
+  const refreshLatest = useCallback(() => {
     api.getLatestMeasurements().then((res) => {
       const map = {};
       res.data.forEach((m) => {
@@ -17,6 +18,24 @@ export default function Dashboard() {
       setLatest(map);
     });
   }, []);
+
+  useEffect(() => {
+    refreshLatest();
+  }, [refreshLatest]);
+
+  useRealtime({
+    onMeasurement: (m) => {
+      if (!m) return;
+      setLatest((prev) => ({ ...prev, [m.deviceId]: m }));
+    },
+    onLampUpdate: (lamp) => {
+      if (!lamp) return;
+      setLamps((prev) =>
+        prev.map((l) => (l._id === lamp._id ? { ...l, ...lamp } : l))
+      );
+    },
+    pollFallback: refreshLatest,
+  });
 
   if (loading) return <p>Chargement...</p>;
 
