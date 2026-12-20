@@ -12,9 +12,11 @@ import {
 import { api } from '../services/api';
 import { useMeasurements } from '../hooks/useMeasurements';
 import BadgeSource from '../components/BadgeSource';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function LampDetail() {
   const { id } = useParams();
+  const { user } = useAuth();
   const { measurements, loading } = useMeasurements(id);
   const [lamp, setLamp] = useState(null);
   const [commandStatus, setCommandStatus] = useState('');
@@ -47,6 +49,10 @@ export default function LampDetail() {
 
   const last = measurements[measurements.length - 1];
 
+  const canCommand =
+    user?.role === 'ADMIN' ||
+    (user?.role === 'USER' && lamp.owner === user._id);
+
   return (
     <div>
       <Link to="/dashboard">← Retour</Link>
@@ -72,11 +78,24 @@ export default function LampDetail() {
       </div>
 
       <div className="commands">
-        <button onClick={() => send('ON')}>Allumer</button>
-        <button onClick={() => send('OFF')}>Éteindre</button>
-        <button onClick={() => send('MODE:AUTO')}>Mode Auto</button>
-        <button onClick={() => send('MODE:MANUAL')}>Mode Manuel</button>
+        <button onClick={() => send('ON')} disabled={!canCommand}>
+          Allumer
+        </button>
+        <button onClick={() => send('OFF')} disabled={!canCommand}>
+          Éteindre
+        </button>
+        <button onClick={() => send('MODE:AUTO')} disabled={!canCommand}>
+          Mode Auto
+        </button>
+        <button onClick={() => send('MODE:MANUAL')} disabled={!canCommand}>
+          Mode Manuel
+        </button>
         {commandStatus && <span className="cmd-status">{commandStatus}</span>}
+        {!canCommand && (
+          <span className="cmd-status" style={{ color: '#dc2626' }}>
+            Non autorisé
+          </span>
+        )}
       </div>
 
       <h2>Luminosité sur 24h</h2>

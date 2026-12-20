@@ -444,3 +444,109 @@ h2 {
   background: #e0f2fe;
   color: #075985;
 }
+/* ============================================================
+   RESPONSIVE — Mobile (≤ 768px)
+   ============================================================ */
+@media (max-width: 768px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    padding: 12px 16px;
+    gap: 12px;
+  }
+
+  .sidebar h2 {
+    font-size: 16px;
+  }
+
+  .sidebar nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .sidebar nav a {
+    padding: 6px 10px;
+    font-size: 13px;
+    background: #1e293b;
+  }
+
+  .sidebar-footer {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    border-top: none;
+    padding-top: 0;
+    margin-top: 0;
+  }
+
+  .content {
+    padding: 16px;
+  }
+
+  h1 {
+    font-size: 20px;
+  }
+
+  .grid-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .stat-value {
+    font-size: 20px;
+  }
+
+  .detail-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .commands {
+    gap: 6px;
+  }
+
+  .commands button {
+    flex: 1;
+    min-width: 90px;
+  }
+
+  .alert-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .alert-meta {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .login-form {
+    width: 90%;
+    padding: 24px;
+  }
+}
+
+/* Écrans très petits (≤ 480px) */
+@media (max-width: 480px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar nav a {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+}
+.commands button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
