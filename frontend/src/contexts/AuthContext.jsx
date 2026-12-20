@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import { api } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -16,20 +17,12 @@ export function AuthProvider({ children }) {
   }, []);
 
   async function login(email, password) {
-    // MOCK temporaire — sera remplacé par api.login à l'étape 5
-    const role = email.startsWith('admin') ? 'ADMIN' : 'USER';
-    const fakeUser = {
-      _id: role === 'ADMIN' ? 'u-admin' : 'u-user',
-      email,
-      name: email.split('@')[0],
-      role,
-      zone: role === 'ADMIN' ? 'ALL' : 'A',
-    };
-    const fakeToken = 'mock-jwt-' + role;
-    setUser(fakeUser);
-    setToken(fakeToken);
-    localStorage.setItem('auth', JSON.stringify({ user: fakeUser, token: fakeToken }));
-    return fakeUser;
+    const res = await api.login(email, password);
+    const { user, token } = res.data;
+    setUser(user);
+    setToken(token);
+    localStorage.setItem('auth', JSON.stringify({ user, token }));
+    return user;
   }
 
   function logout() {

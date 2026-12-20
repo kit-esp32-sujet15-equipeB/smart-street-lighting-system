@@ -7,5 +7,16 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.6",
     "mqtt": "^5.18.0"
-  }
+  },
+  "name": "database",
+  "version": "1.0.0",
+  "description": "",
+  "main": "seed.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
 }

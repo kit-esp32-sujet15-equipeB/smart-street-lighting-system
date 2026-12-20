@@ -17,19 +17,28 @@ import { useAuth } from '../contexts/AuthContext';
 export default function LampDetail() {
   const { id } = useParams();
   const { user } = useAuth();
-  const { measurements, loading } = useMeasurements(id);
   const [lamp, setLamp] = useState(null);
+  const [lampError, setLampError] = useState(null);
   const [commandStatus, setCommandStatus] = useState('');
 
+  // 1. Charger le lampadaire via la liste complète (pas de GET /lamps/:id)
   useEffect(() => {
-    api.getLamp(id).then((res) => setLamp(res.data));
+    api
+      .getLamp(id)
+      .then((res) => {
+        if (res.data) setLamp(res.data);
+        else setLampError('Lampadaire introuvable');
+      })
+      .catch((e) => setLampError(e.message));
   }, [id]);
+
+  // 2. Charger les mesures avec le deviceId (lamp-01), pas l'_id MongoDB
+  const { measurements, loading } = useMeasurements(lamp?.deviceId);
 
   async function send(cmd) {
     setCommandStatus('Envoi...');
     try {
-      const res = await api.sendCommand(id, cmd);
-      setLamp(res.data);
+      await api.sendCommand(lamp._id, cmd);
       setCommandStatus('✓ ' + cmd);
       setTimeout(() => setCommandStatus(''), 2000);
     } catch (e) {
@@ -37,7 +46,9 @@ export default function LampDetail() {
     }
   }
 
-  if (loading || !lamp) return <p>Chargement...</p>;
+  if (lampError) return <p className="error">{lampError}</p>;
+  if (!lamp) return <p>Chargement...</p>;
+  if (loading) return <p>Chargement des mesures...</p>;
 
   const chartData = measurements.map((m) => ({
     time: new Date(m.timestamp).toLocaleTimeString('fr-FR', {
@@ -83,12 +94,6 @@ export default function LampDetail() {
         </button>
         <button onClick={() => send('OFF')} disabled={!canCommand}>
           Éteindre
-        </button>
-        <button onClick={() => send('MODE:AUTO')} disabled={!canCommand}>
-          Mode Auto
-        </button>
-        <button onClick={() => send('MODE:MANUAL')} disabled={!canCommand}>
-          Mode Manuel
         </button>
         {commandStatus && <span className="cmd-status">{commandStatus}</span>}
         {!canCommand && (

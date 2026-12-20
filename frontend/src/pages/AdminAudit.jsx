@@ -4,15 +4,22 @@ import { api } from '../services/api';
 export default function AdminAudit() {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    api.getAuditLogs().then((res) => {
-      setLogs(res.data);
-      setLoading(false);
-    });
+    api.getAuditLogs()
+      .then((res) => {
+        setLogs(res.data || []);
+        setLoading(false);
+      })
+      .catch(() => {
+        setError('Route /api/audit non disponible sur le backend.');
+        setLoading(false);
+      });
   }, []);
 
   if (loading) return <p>Chargement...</p>;
+  if (error) return <p className="error">{error}</p>;
 
   return (
     <div>
@@ -20,14 +27,7 @@ export default function AdminAudit() {
       <div className="table-wrapper">
         <table className="data-table">
           <thead>
-            <tr>
-              <th>Date</th>
-              <th>Utilisateur</th>
-              <th>Action</th>
-              <th>Cible</th>
-              <th>Détails</th>
-              <th>IP</th>
-            </tr>
+            <tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Cible</th><th>IP</th></tr>
           </thead>
           <tbody>
             {logs.map((log) => (
@@ -36,7 +36,6 @@ export default function AdminAudit() {
                 <td>{log.userId}</td>
                 <td>{log.action}</td>
                 <td>{log.target}</td>
-                <td>{JSON.stringify(log.details)}</td>
                 <td>{log.ip}</td>
               </tr>
             ))}

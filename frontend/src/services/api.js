@@ -24,14 +24,19 @@ client.interceptors.request.use((config) => {
 const realApi = {
   login: (email, password) => client.post('/auth/login', { email, password }),
   getLamps: () => client.get('/lamps'),
-  getLamp: (id) => client.get(`/lamps/${id}`),
+  getLamp: async (id) => {
+    // Pas de GET /lamps/:id → on récupère tous et on filtre
+    const res = await client.get('/lamps');
+    const lamp = res.data.find((l) => l._id === id || l.deviceId === id);
+    return { data: lamp };
+  },
   sendCommand: (id, command) => client.post(`/lamps/${id}/command`, { command }),
   getMeasurements: (params) => client.get('/measurements', { params }),
   getLatestMeasurements: () => client.get('/measurements/latest'),
   getAlerts: () => client.get('/alerts'),
   ackAlert: (id) => client.put(`/alerts/${id}/ack`),
   getEnergyStats: (params) => client.get('/stats/energy', { params }),
-  getUsers: () => client.get('/admin/users'),
+  getUsers: () => client.get('/auth/users'), // n'existe pas encore → sera géré par catch
   getAuditLogs: () => client.get('/audit'),
 };
 

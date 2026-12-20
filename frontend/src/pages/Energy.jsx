@@ -15,30 +15,52 @@ import StatCard from '../components/StatCard';
 export default function Energy() {
   const [stats, setStats] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    api.getEnergyStats().then((res) => {
-      setStats(res.data);
-      setLoading(false);
-    });
+    // On demande les stats pour chaque lampadaire
+    const deviceIds = ['lamp-01', 'lamp-02', 'lamp-03'];
+    Promise.all(
+      deviceIds.map((deviceId) => api.getEnergyStats({ deviceId }))
+    )
+      .then((responses) => {
+        const all = responses.flatMap((r) => r.data || []);
+        setStats(all);
+        setLoading(false);
+      })
+      .catch((e) => {
+        setError(e.message);
+        setLoading(false);
+      });
   }, []);
 
   if (loading) return <p>Chargement...</p>;
+  if (error) return <p className="error">{error}</p>;
 
-  const totalConsumed = stats.reduce((s, d) => s + d.energyConsumedWh, 0);
-  const totalPermanent = stats.reduce((s, d) => s + d.energyPermanentWh, 0);
+  if (stats.length === 0) {
+    return (
+      <div>
+        <h1>Économie d'énergie</h1>
+        <p className="error">
+          Aucune donnée. Vérifie que les mesures sont bien en base et que le
+          backend reçoit <code>?deviceId=</code>.
+        </p>
+      </div>
+    );
+  }
+
+  const totalConsumed = stats.reduce((s, d) => s + (d.energyConsumedWh || 0), 0);
+  const totalPermanent = stats.reduce((s, d) => s + (d.energyPermanentWh || 0), 0);
   const totalSaved = totalPermanent - totalConsumed;
   const totalPercent = totalPermanent
     ? ((totalSaved / totalPermanent) * 100).toFixed(1)
     : 0;
 
-  const chartData = [...stats]
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .map((d) => ({
-      date: d.date.slice(5),
-      Consommé: d.energyConsumedWh,
-      Permanent: d.energyPermanentWh,
-    }));
+  const chartData = stats.map((d) => ({
+    date: d._id,
+    Consommé: Number((d.energyConsumedWh || 0).toFixed(1)),
+    Permanent: d.energyPermanentWh || 0,
+  }));
 
   return (
     <div>
@@ -69,13 +91,15 @@ export default function Energy() {
         />
       </div>
 
-      <h2>Consommation par jour</h2>
+      <h2>Consommation par lampadaire</h2>
       <div className="chart-container">
         <ResponsiveContainer width="100%" height={320}>
           <BarChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
             <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-            <YAxis label={{ value: 'Wh', angle: -90, position: 'insideLeft' }} />
+            <YAxis
+              label={{ value: 'Wh', angle: -90, position: 'insideLeft' }}
+            />
             <Tooltip />
             <Legend />
             <Bar dataKey="Consommé" fill="#0ea5e9" />
@@ -84,12 +108,12 @@ export default function Energy() {
         </ResponsiveContainer>
       </div>
 
-      <h2>Détail par jour</h2>
+      <h2>Détail par lampadaire</h2>
       <div className="table-wrapper">
         <table className="data-table">
           <thead>
             <tr>
-              <th>Date</th>
+              <th>Lampadaire</th>
               <th>Heures ON</th>
               <th>Consommé (Wh)</th>
               <th>Permanent (Wh)</th>
@@ -98,18 +122,18 @@ export default function Energy() {
             </tr>
           </thead>
           <tbody>
-            {[...stats]
-              .sort((a, b) => b.date.localeCompare(a.date))
-              .map((d) => (
-                <tr key={d.date}>
-                  <td>{d.date}</td>
-                  <td>{d.hoursOn}</td>
-                  <td>{d.energyConsumedWh}</td>
-                  <td>{d.energyPermanentWh}</td>
-                  <td className="saved-cell">{d.savedWh}</td>
-                  <td>{d.savingsPercent}%</td>
-                </tr>
-              ))}
+            {stats.map((d) => (
+              <tr key={d._id}>
+                <td>{d._id}</td>
+                <td>{(d.hoursOn || 0).toFixed(1)}</td>
+                <td>{(d.energyConsumedWh || 0).toFixed(1)}</td>
+                <td>{d.energyPermanentWh || 0}</td>
+                <td className="saved-cell">
+                  {(d.savedWh || 0).toFixed(1)}
+                </td>
+                <td>{(d.savingsPercent || 0).toFixed(1)}%</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
