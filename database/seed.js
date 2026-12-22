@@ -19,7 +19,17 @@ const seedAdmin = async () => {
 
     if (existing) {
       console.log('ADMIN existe déjà:', existing.email);
-      return;
+      existing.password = 'Admin123!';
+      await existing.save();
+      console.log('Mot de passe ADMIN réinitialisé à Admin123!');
+    } else {
+      await User.create({
+        email: 'admin@smartstreet.local',
+        password: 'Admin123!',
+        name: 'Administrateur',
+        role: 'ADMIN'
+      });
+      console.log('ADMIN créé : admin@smartstreet.local / Admin123!');
     }
 
     await User.create({
