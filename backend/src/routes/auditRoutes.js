@@ -1,29 +1,19 @@
 const express = require('express');
-const { body, validationResult } = require('express-validator');
 const router = express.Router();
-const authController = require('../controllers/authController');
+const auth = require('../middleware/auth');
+const authorize = require('../middleware/authorize');
+const AuditLog = require('../models/AuditLog');
 
-const validate = (req, res, next) => {
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    return res.status(400).json({ errors: errors.array() });
-  }
-  next();
-};
+router.use(auth, authorize('ADMIN'));
 
-router.post('/register',
-  body('email').isEmail().normalizeEmail(),
-  body('password').isLength({ min: 6 }),
-  body('name').trim().notEmpty(),
-  validate,
-  authController.register
-);
-
-router.post('/login',
-  body('email').isEmail().normalizeEmail(),
-  body('password').notEmpty(),
-  validate,
-  authController.login
-);
+router.get('/', async (req, res, next) => {
+  try {
+    const logs = await AuditLog.find()
+      .sort({ timestamp: -1 })
+      .limit(200)
+      .populate('userId', 'email name role');
+    res.json(logs);
+  } catch (e) { next(e); }
+});
 
 module.exports = router;

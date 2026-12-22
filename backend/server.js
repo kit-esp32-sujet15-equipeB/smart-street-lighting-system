@@ -20,7 +20,7 @@ app.use('/api/measurements', require('./src/routes/measurementRoutes'));
 app.use('/api/alerts', require('./src/routes/alertRoutes'));
 app.use('/api/stats', require('./src/routes/statsRoutes'));
 app.use('/api/audit', require('./src/routes/auditRoutes'));
-
+app.use('/api/admin', require('./src/routes/adminRoutes'));
 // Gestionnaire d'erreurs centralisé
 app.use(errorHandler);
 

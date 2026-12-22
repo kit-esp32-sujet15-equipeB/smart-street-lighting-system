@@ -6,6 +6,7 @@ exports.getEnergyStats = async (req, res, next) => {
     const { deviceId, from, to } = req.query;
     const start = from ? new Date(from) : new Date(Date.now() - 7 * 24 * 3600 * 1000);
     const end = to ? new Date(to) : new Date();
+    const days = Math.max(1, Math.ceil((end - start) / (24 * 3600 * 1000)));
 
     const stats = await Measurement.aggregate([
       { $match: { deviceId, timestamp: { $gte: start, $lte: end } } },
@@ -18,11 +19,14 @@ exports.getEnergyStats = async (req, res, next) => {
           hoursOn: 1,
           avgLuminosity: 1,
           energyConsumedWh: { $multiply: ['$hoursOn', 10] },
-          energyPermanentWh: 240,
-          savedWh: { $subtract: [240, { $multiply: ['$hoursOn', 10] }] },
+          energyPermanentWh: { $multiply: [240, days] },
+          savedWh: { $subtract: [{ $multiply: [240, days] }, { $multiply: ['$hoursOn', 10] }] },
           savingsPercent: {
             $multiply: [
-              { $divide: [{ $subtract: [240, { $multiply: ['$hoursOn', 10] }] }, 240] },
+              { $divide: [
+                { $subtract: [{ $multiply: [240, days] }, { $multiply: ['$hoursOn', 10] }] },
+                { $multiply: [240, days] }
+              ]},
               100
             ]
           }
