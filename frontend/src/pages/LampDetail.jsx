@@ -66,7 +66,7 @@ export default function LampDetail() {
 
   return (
     <div>
-      <Link to="/dashboard">← Retour</Link>
+      <Link to="/dashboard" className="back-link">← Retour</Link>
       <h1>{lamp.name}</h1>
 
       <div className="detail-header">

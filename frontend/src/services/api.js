@@ -36,7 +36,7 @@ const realApi = {
   getAlerts: () => client.get('/alerts'),
   ackAlert: (id) => client.put(`/alerts/${id}/ack`),
   getEnergyStats: (params) => client.get('/stats/energy', { params }),
-  getUsers: () => client.get('/auth/users'), // n'existe pas encore → sera géré par catch
+  getUsers: () => client.get('/admin/users'), // n'existe pas encore → sera géré par catch
   getAuditLogs: () => client.get('/audit'),
 };
 

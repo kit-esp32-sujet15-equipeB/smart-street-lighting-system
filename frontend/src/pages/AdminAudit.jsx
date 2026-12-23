@@ -33,7 +33,7 @@ export default function AdminAudit() {
             {logs.map((log) => (
               <tr key={log._id}>
                 <td>{new Date(log.timestamp).toLocaleString('fr-FR')}</td>
-                <td>{log.userId}</td>
+                <td>{log.userId?.email || log.userId?.name || 'N/A'}</td>
                 <td>{log.action}</td>
                 <td>{log.target}</td>
                 <td>{log.ip}</td>
