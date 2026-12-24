@@ -3,12 +3,7 @@ const mqttClient = require('../mqtt/client');
 
 exports.getAll = async (req, res, next) => {
   try {
-    let filter = {};
-    // USER ne voit que ses lampadaires ou ceux de sa zone
-    if (req.user.role === 'USER') {
-      filter = { $or: [{ owner: req.user.userId }, { zone: req.user.zone }] };
-    }
-    const lamps = await Lamp.find(filter).populate('owner', 'email name');
+    const lamps = await Lamp.find().populate('owner', 'email name');
     res.json(lamps);
   } catch (error) { next(error); }
 };
