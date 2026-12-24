@@ -1,3 +1,5 @@
+# Rapport Technique — Smart Street Lighting System
+
 ## 1. Architecture générale
 
 Le système Smart Street Lighting repose sur une architecture distribuée en 5 couches :
@@ -161,7 +163,7 @@ Le backend se connecte à EMQX Cloud avec les identifiants `backend-kit15` / `12
 ### 3.6 Seed et simulateur
 
 - `database/seed.js` : crée le premier ADMIN (`admin@smartstreet.local` / `Admin123!`)
-- `backend/src/services/simulator.js` : publie 6051 mesures sur 7 jours (3 lampadaires × 2017 mesures, cadence 5 min) avec 2 % de pannes simulées
+- `backend/src/services/simulator.js` : publie 6051 mesures sur 7 jours (3 lampadaires × 2017 mesures, cadence 5 min) avec 2 % de pannes simulées. Un 4ᵉ lampadaire (`lamp-04`) a été ajouté pour la démonstration, sans mesures simulées.
 
 ---
 
@@ -178,7 +180,7 @@ Le backend se connecte à EMQX Cloud avec les identifiants `backend-kit15` / `12
 | Collection | Rôle | Champs principaux |
 |---|---|---|
 | `users` | Utilisateurs | `_id`, `email`, `password` (bcrypt), `name`, `role`, `zone` |
-| `lamps` | Lampadaires | `_id`, `deviceId`, `name`, `zone`, `mode`, `threshold`, `state`, `fault`, `owner` |
+| `lamps` | Lampadaires | `_id`, `deviceId`, `name`, `zone`, `mode`, `threshold`, `state`, `fault`, `owner`, `powerWatts` |
 | `measurements` | Mesures horodatées | `_id`, `deviceId`, `timestamp`, `source`, `luminosity`, `lampState`, `mode`, `fault`, `zone` |
 | `alerts` | Alertes | `_id`, `deviceId`, `type`, `message`, `timestamp`, `acknowledged`, `acknowledgedBy` |
 | `audit_logs` | Journal d'audit | `_id`, `userId`, `action`, `target`, `details`, `timestamp`, `ip` |
@@ -201,7 +203,7 @@ Le projet utilise une **collection standard** (`measurements`) avec index compos
 
 **Justification** :
 - Une collection Time Series impose des limites (pas d'update/delete simples, restrictions sur les champs)
-- Pour un volume de ~6000 mesures (simulateur 7 jours), la collection standard avec index suffit largement
+- Pour un volume de ~6000 mesures (simulateur 7 jours pour 3 lampadaires ; `lamp-04` ajouté sans mesures simulées), la collection standard avec index suffit largement
 - Les Time Series seraient pertinentes pour un volume de production (millions de mesures) avec rétention automatique via TTL (`expireAfterSeconds`)
 
 ### 4.5 Pipelines d'agrégation
@@ -239,6 +241,8 @@ db.measurements.aggregate([
 - **Utilisateurs** : `email` unique, `password` hashé avec bcrypt (`saltRounds = 10`), `role` limité à `ADMIN`/`USER`
 - **Lampadaires** : `deviceId` unique, `mode` limité à `auto`/`manual`
 - **Alertes** : `type` limité à `OFFLINE`/`FAULT`/`THRESHOLD`
+
+---
 
 ## 5. Partie Frontend React
 
@@ -344,6 +348,8 @@ Le meta tag `viewport` est présent dans `index.html`.
 - **`GET /api/lamps/:id` manquant** : chargement de `GET /api/lamps` puis filtrage côté frontend.
 - **`deviceId` vs `_id`** : le détail utilisait l'`_id` MongoDB pour charger les mesures. Solution : utiliser `lamp.deviceId` après chargement du lampadaire.
 - **Socket.IO non disponible au début** : fallback polling ajouté dans `useRealtime`.
+
+---
 
 ## 6. Valeur ajoutée : estimation de l'énergie économisée
 
@@ -472,7 +478,7 @@ La puissance est stockée dans le champ `powerWatts` de la collection `lamps` (v
 - **Période glissante** : l'endpoint calcule sur la période demandée, mais ne stocke pas les résultats dans la collection `energy_savings`. Une évolution consisterait à pré-agréger les statistiques journalières dans `energy_savings` pour accélérer les requêtes sur de longues périodes.
 - **Tarif** : le coût estimé en dirhams/kWh peut être ajouté côté frontend avec un tarif configurable (par exemple 1,2 MAD/kWh) sans modifier le backend.
 
-
+---
 
 ## 7. Sécurité
 
@@ -550,12 +556,9 @@ Côté frontend, les boutons de commande sont désactivés dans la même conditi
 
 - **Agrégations MongoDB** : la durée d'allumage `T_on` est calculée en sommant `300/3600` heures par mesure `ON` (cadence du simulateur = 5 min). Ce coefficient doit être adapté si la cadence change.
 - **Détection offline** : le LWT MQTT publie `offline` sur `status` si l'ESP32 se déconnecte brutalement. Le backend crée une alerte `OFFLINE` à la réception.
-- **Choix Time Series vs standard** : collection standard avec index composé `{ deviceId: 1, timestamp: -1 }` et `{ zone: 1, timestamp: -1 }` pour un volume de ~6000 mesures. Time Series serait pertinent en production avec TTL.
+- **Choix Time Series vs standard** : collection standard avec index composé `{ deviceId: 1, timestamp: -1 }` et `{ zone: 1, timestamp: -1 }` pour un volume de ~6000 mesures (3 lampadaires simulés + `lamp-04` ajouté sans mesures). Time Series serait pertinent en production avec TTL.
 
 ### 8.3 Côté ESP32 et MQTT
 
 - **Driver CP210x** : l'ESP32 n'était pas détecté par Arduino IDE (point d'exclamation jaune dans le Gestionnaire de périphériques). Solution : installer le driver Silicon Labs CP210x via `pnputil`.
-- **Upload instable** : erreur `IndexError: index out of range` dans `esptool`. Solution : baisser la vitesse d'upload à 115200 bauds.
-- **TLS vers EMQX Cloud** : le `WiFiClientSecure` de l'ESP32 core 3.x n'expose pas `setHostname()` et `setBufferSizes()`. Le certificat CA DigiCert Global Root G2 est chargé via `setCACert(CA_CERT)`. Le SNI est envoyé automatiquement par `client.connect(MQTT_HOST, ...)`.
-- **Synchronisation NTP** : le port UDP 123 peut être bloqué sur un partage de connexion. Solution : tenter NTP puis forcer manuellement l'heure à `2026-01-01` pour que la vérification TLS du certificat passe.
-- **`rc=-2` (MQTT_CONNECT_FAILED)** : échec de la couche TCP/TLS. Causes possibles identifiées : SNI non envoyé (core ESP32 3.x), port 8883 bloqué par le partage de connexion `test`, ou certificat CA inadapté. Piste de résolution : rétrograder le core ESP32 vers 2.0.17 ou utiliser un Wi-Fi standard (box/routeur) au lieu d'un partage de connexion.
+- **Upload instable** : erreur `IndexError: index

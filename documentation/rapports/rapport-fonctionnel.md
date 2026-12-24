@@ -78,7 +78,7 @@ L'authentification se fait par **email + mot de passe**. Un token JWT est déliv
 ### 4.1 Scénario ADMIN — Supervision complète
 
 1. L'ADMIN ouvre l'application et se connecte avec `admin@smartstreet.local` / `Admin123!`.
-2. Il arrive sur le **Dashboard** : il voit les 3 lampadaires avec leur état en temps réel.
+2. Il arrive sur le **Dashboard** : il voit les **4 lampadaires** avec leur état en temps réel.
 3. Il clique sur un lampadaire → **page détail** : graphique de luminosité sur 24 h, boutons Allumer / Éteindre / Mode Auto / Mode Manuel.
 4. Il envoie la commande **Allumer** → la LED du lampadaire s'allume (ou l'état change dans le dashboard).
 5. Il va sur **Énergie** : il voit l'économie totale (kWh, %, coût estimé), le graphique en barres par jour et le tableau détaillé par lampadaire.
@@ -196,7 +196,7 @@ Avec `P = 10 W` par défaut.
 - **Mode simulé** : en l'absence de capteur LDR physique, la luminosité est simulée (`source: "simulated"`). Le badge SIMULATED sur l'interface permet de distinguer les mesures simulées des mesures réelles.
 - **Cadence de mesure** : le simulateur publie toutes les 5 minutes ; en conditions réelles, la cadence serait plus rapide (5 s).
 - **Puissance fixe** : tous les lampadaires simulés utilisent 10 W ; le champ `powerWatts` permet de gérer des puissances différentes.
-- **Routes `/api/admin/users` et `/api/audit`** : en cours d'ajout côté backend (les pages affichent un message propre en attendant).
+- **Lamp-04** : ajouté pour la démonstration (4 lampadaires au total), sans mesures simulées injectées par le simulateur 7 jours. Les 3 autres (`lamp-01`, `lamp-02`, `lamp-03`) ont chacun ~2017 mesures.
 
 ---
 
