@@ -4,10 +4,10 @@
 
 | Topic | Direction | Description |
 |---|---|---|
-| kit-esp32/15/A/wiam-hafsa/telemetry | ESP32 → Backend | Mesures (luminosité, état lampe, source) |
-| kit-esp32/15/A/wiam-hafsa/command | Backend → ESP32 | Commandes (ON/OFF, mode, seuil) |
-| kit-esp32/15/A/wiam-hafsa/status | ESP32 → Backend | LWT online/offline |
-| kit-esp32/15/A/wiam-hafsa/fault | ESP32 → Backend | Pannes simulées |
+| kit-esp32/15/B/wiam-hafsa/telemetry | ESP32 → Backend | Mesures (luminosité, état lampe, source) |
+| kit-esp32/15/B/wiam-hafsa/command | Backend → ESP32 | Commandes (ON/OFF, mode, seuil) |
+| kit-esp32/15/B/wiam-hafsa/status | ESP32 → Backend | LWT online/offline |
+| kit-esp32/15/B/wiam-hafsa/fault | ESP32 → Backend | Pannes simulées |
 
 ## Format JSON minimum
 
