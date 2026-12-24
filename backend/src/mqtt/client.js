@@ -14,7 +14,6 @@ const options = {
   clean: true,
   reconnectPeriod: 5000,
   connectTimeout: 10000,
-  ca: fs.readFileSync(caPath)
 };
 
 const client = mqtt.connect(process.env.MQTT_URL, options);
