@@ -114,6 +114,80 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "Create lamp-04",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"deviceId\": \"lamp-04\",\r\n  \"name\": \"Lampadaire 4\",\r\n  \"zone\": \"B\",\r\n  \"mode\": \"auto\",\r\n  \"threshold\": 15,\r\n  \"powerWatts\": 10\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/lamps",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "lamps"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Command lamp-04",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"command\": \"ON\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/lamps/6b2cf7eb57a3780f3920eb67/command",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "lamps",
+            "6b2cf7eb57a3780f3920eb67",
+            "command"
+          ]
+        }
+      },
+      "response": []
     }
   ],
   "variable": [
