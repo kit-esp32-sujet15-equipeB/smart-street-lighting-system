@@ -58,9 +58,11 @@ ESP32 GPIO 2  ──── [Résistance 220Ω] ──── LED patte longue (+)
 | `Photo3-4.png` | LED 3 allumée depuis le dashboard (commande ON) |
 | `Photo3-5.png` | LED 4 allumée depuis le dashboard (commande ON) |
 | `Photo3-6.png` | Les 4 LEDs allumées simultanément |
+| `Photo4.png` | Support / fixation de l'ESP32 sur la breadboard (câblage rangé, sécurité physique) |
 
 ## Scénarios démontrés
 
 1. **Mode LDR réel (Photo3-1)** : le capteur LDR mesure une luminosité de **0 lux** (obscurité ou LDR masqué). En mode `auto` avec seuil 15 lux, tous les lampadaires s'allument automatiquement. Le firmware utilise `USE_SIMULATED_SENSOR false` et lit la valeur analogique sur GPIO 34.
 2. **Commande manuelle individuelle (Photo3-2 à Photo3-5)** : chaque LED s'allume individuellement depuis le dashboard → `POST /api/lamps/:id/command` avec `{"command":"ON"}`.
 3. **Commande globale (Photo3-6)** : les 4 LEDs s'allument en même temps.
+4. **Support et câblage (Photo4)** : l'ESP32 est fixé sur la breadboard, les câbles sont rangés et maintenus, aucune partie métallique n'est exposée.
